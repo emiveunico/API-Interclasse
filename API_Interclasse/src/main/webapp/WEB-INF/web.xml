@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Mapa da aplicação: quais classes respondem a quais URLs e em que ORDEM os filtros rodam.
+  O contexto "/api" vem do pom.xml (tomcat7-maven-plugin), então "/times" aqui vira "/api/times".
+
+  metadata-complete="true" = o Tomcat NÃO varre as classes procurando anotações (@WebServlet etc.).
+  Tudo é declarado neste arquivo. Isso evita problemas do Tomcat 7 com classes compiladas em Java 17.
+  => Ao criar um controller novo, lembre de declarar <servlet> + <servlet-mapping> aqui.
+-->
+<web-app xmlns="http://java.sun.com/xml/ns/javaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_3_0.xsd"
+         version="3.0"
+         metadata-complete="true">
+
+    <display-name>API Interclasse ETEC</display-name>
+
+    <!-- Sessão: expira após 120 minutos sem uso; cookie inacessível por JavaScript -->
+    <session-config>
+        <session-timeout>120</session-timeout>
+        <cookie-config>
+            <http-only>true</http-only>
+        </cookie-config>
+    </session-config>
+
+    <!-- ================= FILTROS (a ordem das declarações abaixo é a ordem de execução) ================= -->
+    <filter>
+        <filter-name>cors</filter-name>
+        <filter-class>com.example.filter.CorsFilter</filter-class>
+    </filter>
+    <filter>
+        <filter-name>autenticacao</filter-name>
+        <filter-class>com.example.filter.AutenticacaoFilter</filter-class>
+    </filter>
+    <filter>
+        <filter-name>organizador</filter-name>
+        <filter-class>com.example.filter.OrganizadorFilter</filter-class>
+    </filter>
+
+    <filter-mapping>
+        <filter-name>cors</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+    <filter-mapping>
+        <filter-name>autenticacao</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+    <filter-mapping>
+        <filter-name>organizador</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <!-- ================= CONTROLLERS (servlets) ================= -->
+    <servlet>
+        <servlet-name>api</servlet-name>
+        <servlet-class>com.example.controller.ApiController</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>auth</servlet-name>
+        <servlet-class>com.example.controller.AuthController</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>times</servlet-name>
+        <servlet-class>com.example.controller.TimeController</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>turmas</servlet-name>
+        <servlet-class>com.example.controller.TurmaController</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>modalidades</servlet-name>
+        <servlet-class>com.example.controller.ModalidadeController</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>inscricoes</servlet-name>
+        <servlet-class>com.example.controller.InscricaoController</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>partidas</servlet-name>
+        <servlet-class>com.example.controller.PartidaController</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>configuracao</servlet-name>
+        <servlet-class>com.example.controller.ConfiguracaoController</servlet-class>
+    </servlet>
+    <servlet>
+        <servlet-name>classificacao</servlet-name>
+        <servlet-class>com.example.controller.ClassificacaoController</servlet-class>
+    </servlet>
+
+    <!-- "/" = raiz da API e também resposta 404 em JSON para rotas que não existem -->
+    <servlet-mapping>
+        <servlet-name>api</servlet-name>
+        <url-pattern>/</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>auth</servlet-name>
+        <url-pattern>/auth/*</url-pattern>
+    </servlet-mapping>
+
+    <!-- Cada recurso responde em /recurso e também em /admin/recurso (mesma classe, mesmas regras).
+         Tudo que começa com /admin/ só entra para ORGANIZADOR (OrganizadorFilter). -->
+    <servlet-mapping>
+        <servlet-name>times</servlet-name>
+        <url-pattern>/times</url-pattern>
+        <url-pattern>/admin/times</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>turmas</servlet-name>
+        <url-pattern>/turmas</url-pattern>
+        <url-pattern>/admin/turmas</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>modalidades</servlet-name>
+        <url-pattern>/modalidades</url-pattern>
+        <url-pattern>/admin/modalidades</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>inscricoes</servlet-name>
+        <url-pattern>/inscricoes</url-pattern>
+        <url-pattern>/admin/inscricoes</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>partidas</servlet-name>
+        <url-pattern>/partidas</url-pattern>
+        <url-pattern>/admin/partidas</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>configuracao</servlet-name>
+        <url-pattern>/configuracao</url-pattern>
+        <url-pattern>/admin/configuracao</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>classificacao</servlet-name>
+        <url-pattern>/classificacao</url-pattern>
+    </servlet-mapping>
+</web-app>
